@@ -427,7 +427,7 @@ const useMovieStore = create<MovieStore>((set, get) => ({
     try {
       const payload: Record<string, any> = { name: firstName, lastName }
       if (countryIds && countryIds.length > 0) {
-        payload.countryIds = countryIds
+        payload.idcountries = countryIds
       }
 
       const response = await fetch(`${API_BASE_URL}/person/addPerson`, {

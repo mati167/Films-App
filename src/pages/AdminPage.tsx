@@ -27,6 +27,7 @@ import Autocomplete from '@mui/material/Autocomplete'
 import Chip from '@mui/material/Chip'
 import Snackbar from '@mui/material/Snackbar'
 import Alert from '@mui/material/Alert'
+import CircularProgress from '@mui/material/CircularProgress'
 import Tooltip from '@mui/material/Tooltip'
 import useMovieStore from '@/store/useMovieStore'
 import type { Movie } from '@/types/movie'
@@ -66,11 +67,13 @@ export default function AdminPage() {
     // Movie States
     const [movieOpen, setMovieOpen] = useState(false)
     const [editingMovie, setEditingMovie] = useState<Movie | null>(null)
+    const [isSavingMovie, setIsSavingMovie] = useState(false)
 
     // Entity States (Directors/Genres/Countries)
     const [entityOpen, setEntityOpen] = useState(false)
     const [editingEntity, setEditingEntity] = useState<string | null>(null)
     const [entityValue, setEntityValue] = useState('')
+    const [isSavingEntity, setIsSavingEntity] = useState(false)
     // New fields for Director/Country
     const [firstName, setFirstName] = useState('')
     const [lastName, setLastName] = useState('')
@@ -175,22 +178,28 @@ export default function AdminPage() {
     }
 
     const handleMovieSubmit = async (formData: Omit<Movie, 'id'>) => {
+        if (isSavingMovie) return
+        setIsSavingMovie(true)
         try {
             if (editingMovie) await updateMovie(editingMovie.id, formData)
             else await addMovie(formData)
             setMovieOpen(false)
         } catch (err: any) {
             setErrorMsg(err?.message || 'Error al guardar la película')
+        } finally {
+            setIsSavingMovie(false)
         }
     }
 
     const handleEntitySubmit = async (e: React.FormEvent) => {
         e.preventDefault()
+        if (isSavingEntity) return
         let finalValue = entityValue
         if (tab === 1) {
             finalValue = `${lastName}, ${firstName}`.trim()
         }
 
+        setIsSavingEntity(true)
         try {
             if (tab === 1) { // Directors
                 const countryIdsArray = selectedCountries
@@ -215,7 +224,9 @@ export default function AdminPage() {
             }
             setEntityOpen(false)
         } catch (err: any) {
-            setErrorMsg(err?.message || 'Error al guardar el director')
+            setErrorMsg(err?.message || 'Error al guardar')
+        } finally {
+            setIsSavingEntity(false)
         }
     }
 
@@ -464,7 +475,7 @@ export default function AdminPage() {
 
 
             {/* MOVIE DIALOG */}
-            <Dialog open={movieOpen} onClose={() => setMovieOpen(false)} maxWidth="sm" fullWidth>
+            <Dialog open={movieOpen} onClose={() => !isSavingMovie && setMovieOpen(false)} maxWidth="sm" fullWidth>
                 <DialogTitle>{editingMovie ? 'Editar Película' : 'Nueva Película'}</DialogTitle>
                 <DialogContent>
                     <MovieForm
@@ -472,21 +483,23 @@ export default function AdminPage() {
                         onSubmit={handleMovieSubmit}
                         onCancel={() => setMovieOpen(false)}
                         submitLabel={editingMovie ? 'Actualizar' : 'Guardar'}
+                        isSubmitting={isSavingMovie}
                     />
                 </DialogContent>
             </Dialog>
 
             {/* ENTITY DIALOG */}
-            <Dialog open={entityOpen} onClose={() => setEntityOpen(false)} maxWidth="xs" fullWidth>
+            <Dialog open={entityOpen} onClose={() => !isSavingEntity && setEntityOpen(false)} maxWidth="xs" fullWidth>
                 <form onSubmit={handleEntitySubmit}>
                     <DialogTitle>{editingEntity ? 'Editar' : 'Nuevo'} {tab === 1 ? 'Director' : tab === 2 ? 'Género' : 'País'}</DialogTitle>
                     <DialogContent sx={{ pt: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
                         {tab === 1 ? (
                             <>
-                                <TextField label="Nombre" value={firstName} onChange={(e) => setFirstName(e.target.value)} fullWidth required autoFocus />
-                                <TextField label="Apellido" value={lastName} onChange={(e) => setLastName(e.target.value)} fullWidth required />
+                                <TextField label="Nombre" value={firstName} onChange={(e) => setFirstName(e.target.value)} fullWidth required autoFocus disabled={isSavingEntity} />
+                                <TextField label="Apellido" value={lastName} onChange={(e) => setLastName(e.target.value)} fullWidth required disabled={isSavingEntity} />
                                 <Autocomplete
                                     multiple
+                                    disabled={isSavingEntity}
                                     options={countries}
                                     value={selectedCountries}
                                     onChange={(_, v) => setSelectedCountries(v)}
@@ -497,7 +510,7 @@ export default function AdminPage() {
                             </>
                         ) : tab === 3 ? (
                             <>
-                                <TextField label="Nombre" value={entityValue} onChange={(e) => setEntityValue(e.target.value)} fullWidth required autoFocus />
+                                <TextField label="Nombre" value={entityValue} onChange={(e) => setEntityValue(e.target.value)} fullWidth required autoFocus disabled={isSavingEntity} />
                                 <TextField
                                     label="Código ISO"
                                     value={isoCode}
@@ -506,8 +519,10 @@ export default function AdminPage() {
                                     helperText="2 caracteres (ej: AR, US)"
                                     fullWidth
                                     required
+                                    disabled={isSavingEntity}
                                 />
                                 <Autocomplete
+                                    disabled={isSavingEntity}
                                     options={continents}
                                     value={selectedContinent}
                                     onChange={(_, v) => setSelectedContinent(v || '')}
@@ -516,12 +531,19 @@ export default function AdminPage() {
                                 />
                             </>
                         ) : (
-                            <TextField label="Nombre" value={entityValue} onChange={(e) => setEntityValue(e.target.value)} fullWidth required autoFocus />
+                            <TextField label="Nombre" value={entityValue} onChange={(e) => setEntityValue(e.target.value)} fullWidth required autoFocus disabled={isSavingEntity} />
                         )}
                     </DialogContent>
                     <DialogActions>
-                        <Button onClick={() => setEntityOpen(false)}>Cancelar</Button>
-                        <Button type="submit" variant="contained">{editingEntity ? 'Actualizar' : 'Guardar'}</Button>
+                        <Button onClick={() => setEntityOpen(false)} disabled={isSavingEntity}>Cancelar</Button>
+                        <Button
+                            type="submit"
+                            variant="contained"
+                            disabled={isSavingEntity}
+                            startIcon={isSavingEntity ? <CircularProgress size={18} color="inherit" /> : null}
+                        >
+                            {isSavingEntity ? (editingEntity ? 'Actualizando...' : 'Guardando...') : (editingEntity ? 'Actualizar' : 'Guardar')}
+                        </Button>
                     </DialogActions>
                 </form>
             </Dialog>

@@ -5,6 +5,7 @@ import Typography from '@mui/material/Typography'
 import TextField from '@mui/material/TextField'
 import Button from '@mui/material/Button'
 import Alert from '@mui/material/Alert'
+import CircularProgress from '@mui/material/CircularProgress'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import Avatar from '@mui/material/Avatar'
 import { useNavigate } from 'react-router-dom'
@@ -13,6 +14,7 @@ import useAuthStore from '@/store/useAuthStore'
 export default function LoginPage() {
     const [username, setUsername] = useState('')
     const [password, setPassword] = useState('')
+    const [isSubmitting, setIsSubmitting] = useState(false)
     const { login, error, clearError, isLoggedIn } = useAuthStore()
     const navigate = useNavigate()
 
@@ -25,9 +27,16 @@ export default function LoginPage() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
-        const success = await login(username, password)
-        if (success) {
-            navigate('/admin')
+        if (isSubmitting) return
+        clearError()
+        setIsSubmitting(true)
+        try {
+            const success = await login(username, password)
+            if (success) {
+                navigate('/admin')
+            }
+        } finally {
+            setIsSubmitting(false)
         }
     }
 
@@ -76,6 +85,7 @@ export default function LoginPage() {
                         fullWidth
                         label="Usuario"
                         autoFocus
+                        disabled={isSubmitting}
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
                     />
@@ -85,6 +95,7 @@ export default function LoginPage() {
                         fullWidth
                         label="Contraseña"
                         type="password"
+                        disabled={isSubmitting}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                     />
@@ -92,9 +103,11 @@ export default function LoginPage() {
                         type="submit"
                         fullWidth
                         variant="contained"
+                        disabled={isSubmitting}
+                        startIcon={isSubmitting ? <CircularProgress size={20} color="inherit" /> : null}
                         sx={{ mt: 3, mb: 2, height: 48 }}
                     >
-                        Iniciar Sesión
+                        {isSubmitting ? 'Iniciando sesión...' : 'Iniciar Sesión'}
                     </Button>
                 </form>
 

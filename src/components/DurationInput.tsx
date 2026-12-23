@@ -8,6 +8,7 @@ interface DurationInputProps {
   onChange: (value: string) => void
   label?: string
   required?: boolean
+  disabled?: boolean
 }
 
 // Positions of digit slots in "HH:MM:SS"
@@ -134,7 +135,7 @@ const MaskedInput = forwardRef<HTMLInputElement, MaskedInputProps>(
 )
 MaskedInput.displayName = 'MaskedInput'
 
-export default function DurationInput({ value, onChange, label = 'Duración', required }: DurationInputProps) {
+export default function DurationInput({ value, onChange, label = 'Duración', required, disabled }: DurationInputProps) {
   const theme = useTheme()
   const display = toDisplay(value)
 
@@ -142,6 +143,7 @@ export default function DurationInput({ value, onChange, label = 'Duración', re
     <TextField
       label={label}
       required={required}
+      disabled={disabled}
       fullWidth
       value={display}
       onChange={() => {/* controlled */}}

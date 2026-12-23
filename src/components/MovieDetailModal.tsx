@@ -19,6 +19,7 @@ import ExternalLinks from './ExternalLinks'
 import MovieForm from './MovieForm'
 import CircularProgress from '@mui/material/CircularProgress'
 import Divider from '@mui/material/Divider'
+import Alert from '@mui/material/Alert'
 
 interface MovieDetailModalProps {
     movie: Movie | null
@@ -29,6 +30,8 @@ export default function MovieDetailModal({ movie, onClose }: MovieDetailModalPro
     const isLoggedIn = useAuthStore((s: any) => s.isLoggedIn)
     const { updateMovie, fetchMovieDetails, directorById, genreById, countryById } = useMovieStore()
     const [isEditing, setIsEditing] = useState(false)
+    const [isSaving, setIsSaving] = useState(false)
+    const [saveError, setSaveError] = useState<string | null>(null)
     const [omdbData, setOmdbData] = useState<any>(null)
     const [loading, setLoading] = useState(false)
 
@@ -50,16 +53,25 @@ export default function MovieDetailModal({ movie, onClose }: MovieDetailModalPro
 
     if (!movie) return null
 
-    const handleUpdate = (formData: Omit<Movie, 'id'>) => {
-        updateMovie(movie.id, formData)
-        setIsEditing(false)
+    const handleUpdate = async (formData: Omit<Movie, 'id'>) => {
+        if (isSaving) return
+        setSaveError(null)
+        setIsSaving(true)
+        try {
+            await updateMovie(movie.id, formData)
+            setIsEditing(false)
+        } catch (err: any) {
+            setSaveError(err?.message || 'Error al actualizar la película')
+        } finally {
+            setIsSaving(false)
+        }
     }
 
     const poster = omdbData?.poster || omdbData?.Poster
     const posterUrl = (poster && poster !== 'N/A') ? poster : null
 
     return (
-        <Dialog open={!!movie} onClose={onClose} maxWidth="md" fullWidth>
+        <Dialog open={!!movie} onClose={() => !isSaving && onClose()} maxWidth="md" fullWidth>
             <DialogTitle sx={{ m: 0, p: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     <MovieIcon color="primary" />
@@ -73,7 +85,7 @@ export default function MovieDetailModal({ movie, onClose }: MovieDetailModalPro
                             <EditIcon fontSize="small" />
                         </IconButton>
                     )}
-                    <IconButton onClick={onClose} size="small">
+                    <IconButton onClick={onClose} size="small" disabled={isSaving}>
                         <CloseIcon fontSize="small" />
                     </IconButton>
                 </Box>
@@ -82,11 +94,17 @@ export default function MovieDetailModal({ movie, onClose }: MovieDetailModalPro
             <DialogContent dividers sx={{ p: 0 }}>
                 {isEditing ? (
                     <Box sx={{ p: 3 }}>
+                        {saveError && (
+                            <Alert severity="error" sx={{ mb: 2 }} onClose={() => setSaveError(null)}>
+                                {saveError}
+                            </Alert>
+                        )}
                         <MovieForm
                             initialData={movie}
                             onSubmit={handleUpdate}
-                            onCancel={() => setIsEditing(false)}
+                            onCancel={() => { setSaveError(null); setIsEditing(false) }}
                             submitLabel="Actualizar"
+                            isSubmitting={isSaving}
                         />
                     </Box>
                 ) : (

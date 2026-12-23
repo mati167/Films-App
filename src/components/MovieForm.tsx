@@ -4,6 +4,7 @@ import Button from '@mui/material/Button'
 import TextField from '@mui/material/TextField'
 import Autocomplete from '@mui/material/Autocomplete'
 import Chip from '@mui/material/Chip'
+import CircularProgress from '@mui/material/CircularProgress'
 import useMovieStore from '@/store/useMovieStore'
 import type { Movie } from '@/types/movie'
 import DurationInput from '@/components/DurationInput'
@@ -13,9 +14,10 @@ interface MovieFormProps {
     onSubmit: (data: Omit<Movie, 'id'>) => void
     onCancel: () => void
     submitLabel?: string
+    isSubmitting?: boolean
 }
 
-export default function MovieForm({ initialData, onSubmit, onCancel, submitLabel = 'Guardar' }: MovieFormProps) {
+export default function MovieForm({ initialData, onSubmit, onCancel, submitLabel = 'Guardar', isSubmitting = false }: MovieFormProps) {
     const { directors, genres, countries, directorIds, genreIds, countryIds, directorById, genreById, countryById } = useMovieStore()
 
     // Build option lists
@@ -38,6 +40,7 @@ export default function MovieForm({ initialData, onSubmit, onCancel, submitLabel
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
+        if (isSubmitting) return
         onSubmit(formData)
     }
 
@@ -54,6 +57,7 @@ export default function MovieForm({ initialData, onSubmit, onCancel, submitLabel
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     fullWidth
                     required
+                    disabled={isSubmitting}
                 />
                 <Box sx={{ display: 'flex', gap: 2 }}>
                     <TextField
@@ -63,17 +67,20 @@ export default function MovieForm({ initialData, onSubmit, onCancel, submitLabel
                         onChange={(e) => setFormData({ ...formData, year: parseInt(e.target.value) || 0 })}
                         fullWidth
                         required
+                        disabled={isSubmitting}
                     />
                 <DurationInput
                     value={formData.duration}
                     onChange={(v) => setFormData({ ...formData, duration: v })}
                     label="Duración"
                     required
+                    disabled={isSubmitting}
                 />
                 </Box>
 
                 <Autocomplete
                     multiple
+                    disabled={isSubmitting}
                     options={directorOptions}
                     value={selectedDirectors}
                     getOptionLabel={(o) => o.label}
@@ -92,6 +99,7 @@ export default function MovieForm({ initialData, onSubmit, onCancel, submitLabel
 
                 <Autocomplete
                     multiple
+                    disabled={isSubmitting}
                     options={genreOptions}
                     value={selectedGenres}
                     getOptionLabel={(o) => o.label}
@@ -110,6 +118,7 @@ export default function MovieForm({ initialData, onSubmit, onCancel, submitLabel
 
                 <Autocomplete
                     multiple
+                    disabled={isSubmitting}
                     options={countryOptions}
                     value={selectedCountries}
                     getOptionLabel={(o) => o.label}
@@ -131,13 +140,19 @@ export default function MovieForm({ initialData, onSubmit, onCancel, submitLabel
                     value={formData.imdbID}
                     onChange={(e) => setFormData({ ...formData, imdbID: e.target.value })}
                     fullWidth
+                    disabled={isSubmitting}
                     placeholder="tt1234567"
                 />
             </Box>
             <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, mt: 3 }}>
-                <Button onClick={onCancel}>Cancelar</Button>
-                <Button type="submit" variant="contained">
-                    {submitLabel}
+                <Button onClick={onCancel} disabled={isSubmitting}>Cancelar</Button>
+                <Button
+                    type="submit"
+                    variant="contained"
+                    disabled={isSubmitting}
+                    startIcon={isSubmitting ? <CircularProgress size={18} color="inherit" /> : null}
+                >
+                    {isSubmitting ? (submitLabel === 'Actualizar' ? 'Actualizando...' : 'Guardando...') : submitLabel}
                 </Button>
             </Box>
         </form>

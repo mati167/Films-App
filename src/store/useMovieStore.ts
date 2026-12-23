@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { Movie, SearchFilters } from '@/types/movie'
-import { API_BASE_URL } from '../config'
+import { apiFetch } from '../utils/api'
 
 export interface DirectorMetadata {
   country?: string
@@ -124,10 +124,10 @@ const useMovieStore = create<MovieStore>((set, get) => ({
     try {
       console.log('Iniciando fetch de datos...');
       const [moviesRes, countriesRes, directorsRes, genresRes] = await Promise.all([
-        fetch(`${API_BASE_URL}/Film/GetFilms`),
-        fetch(`${API_BASE_URL}/Country/GetCountries`),
-        fetch(`${API_BASE_URL}/person/GetPersonList`),
-        fetch(`${API_BASE_URL}/Genre/GetGenres`)
+        apiFetch('/Film/GetFilms'),
+        apiFetch('/Country/GetCountries'),
+        apiFetch('/person/GetPersonList'),
+        apiFetch('/Genre/GetGenres')
       ])
 
       if (!moviesRes.ok || !countriesRes.ok || !directorsRes.ok || !genresRes.ok) {
@@ -321,7 +321,7 @@ const useMovieStore = create<MovieStore>((set, get) => ({
 
   fetchMovieDetails: async (imdbId: string) => {
     try {
-      const response = await fetch(`${API_BASE_URL}/Film/GetMovieFromOmdb?imdbid=${imdbId}`)
+      const response = await apiFetch(`/Film/GetMovieFromOmdb?imdbid=${imdbId}`)
       if (!response.ok) throw new Error('Failed to fetch movie details')
       return await response.json()
     } catch (error) {
@@ -349,9 +349,9 @@ const useMovieStore = create<MovieStore>((set, get) => ({
         directedIds: movie.directors,
       }
 
-      const response = await fetch(`${API_BASE_URL}/Film/AddFilm`, {
+      const response = await apiFetch('/Film/AddFilm', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        requireAuth: true,
         body: JSON.stringify(payload),
       })
 
@@ -400,9 +400,9 @@ const useMovieStore = create<MovieStore>((set, get) => ({
       actedIds: [],
     }
 
-    const response = await fetch(`${API_BASE_URL}/Film/updateFilm`, {
+    const response = await apiFetch('/Film/updateFilm', {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      requireAuth: true,
       body: JSON.stringify(payload),
     })
 
@@ -430,9 +430,9 @@ const useMovieStore = create<MovieStore>((set, get) => ({
         payload.idcountries = countryIds
       }
 
-      const response = await fetch(`${API_BASE_URL}/person/addPerson`, {
+      const response = await apiFetch('/person/addPerson', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        requireAuth: true,
         body: JSON.stringify(payload),
       })
 
@@ -467,9 +467,9 @@ const useMovieStore = create<MovieStore>((set, get) => ({
       payload.idcountries = countryIds
     }
 
-    const response = await fetch(`${API_BASE_URL}/person/UpdatePerson`, {
+    const response = await apiFetch('/person/UpdatePerson', {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      requireAuth: true,
       body: JSON.stringify(payload),
     })
 
@@ -507,9 +507,9 @@ const useMovieStore = create<MovieStore>((set, get) => ({
 
   addGenre: async (name) => {
     try {
-      const response = await fetch(`${API_BASE_URL}/Genre/addGenre`, {
+      const response = await apiFetch('/Genre/addGenre', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        requireAuth: true,
         body: JSON.stringify({ description: name }),
       })
       if (!response.ok) throw new Error(`addGenre failed: ${response.status}`)
@@ -530,9 +530,9 @@ const useMovieStore = create<MovieStore>((set, get) => ({
     const id = get().genreIds[oldName] || 0
     if (id === 0) throw new Error('Genre ID not found')
     try {
-      const response = await fetch(`${API_BASE_URL}/Genre/updateGenre`, {
+      const response = await apiFetch('/Genre/updateGenre', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        requireAuth: true,
         body: JSON.stringify({ idgenre: id, description: newName }),
       })
       if (!response.ok) throw new Error(`updateGenre failed: ${response.status}`)
@@ -555,9 +555,9 @@ const useMovieStore = create<MovieStore>((set, get) => ({
   addCountry: async (name, metadata) => {
     const continentId = metadata?.continent ? continentToId[metadata.continent] || 0 : 0
     try {
-      const response = await fetch(`${API_BASE_URL}/Country/addCountry`, {
+      const response = await apiFetch('/Country/addCountry', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        requireAuth: true,
         body: JSON.stringify({
           countryName: name,
           idcontinent: continentId,
@@ -585,9 +585,9 @@ const useMovieStore = create<MovieStore>((set, get) => ({
     if (id === 0) throw new Error('Country ID not found')
     const continentId = metadata?.continent ? continentToId[metadata.continent] || 0 : 0
     try {
-      const response = await fetch(`${API_BASE_URL}/Country/updateCountry`, {
+      const response = await apiFetch('/Country/updateCountry', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        requireAuth: true,
         body: JSON.stringify({
           idcountry: id,
           countryName: newName,

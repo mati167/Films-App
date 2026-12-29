@@ -7,12 +7,12 @@ import IconButton from '@mui/material/IconButton'
 import CloseIcon from '@mui/icons-material/Close'
 import Chip from '@mui/material/Chip'
 import Stack from '@mui/material/Stack'
-import AutoStoriesIcon from '@mui/icons-material/AutoStories'
 import MenuBookIcon from '@mui/icons-material/MenuBook'
 import Divider from '@mui/material/Divider'
 import useBookStore from '@/store/useBookStore'
 import type { Book } from '@/types/book'
 import BookExternalLinks from './BookExternalLinks'
+import BookCover from './BookCover'
 
 interface BookDetailModalProps {
   book: Book | null
@@ -53,31 +53,13 @@ export default function BookDetailModal({ book, onClose }: BookDetailModalProps)
               borderColor: 'divider',
             }}
           >
-            <Box
-              sx={{
-                width: '100%',
-                borderRadius: 2,
-                boxShadow: 3,
-                mb: 2,
-                aspectRatio: '2/3',
-                background: 'linear-gradient(145deg, #1E3A8A 0%, #1D4ED8 50%, #0EA5E9 100%)',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                p: 2.5,
-                textAlign: 'center',
-                color: '#FFFFFF',
-              }}
-            >
-              <AutoStoriesIcon sx={{ fontSize: 56, opacity: 0.9, mb: 2 }} />
-              <Typography variant="subtitle1" sx={{ fontWeight: 700, lineHeight: 1.25 }}>
-                {book.name}
-              </Typography>
-              <Typography variant="caption" sx={{ opacity: 0.85, mt: 1 }}>
-                {book.year}
-              </Typography>
-            </Box>
+            <BookCover
+              isbn={book.isbn}
+              title={book.name}
+              year={book.year}
+              size="L"
+              sx={{ mb: 2 }}
+            />
 
             <Chip
               label={`${book.pages} páginas`}

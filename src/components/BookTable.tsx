@@ -21,6 +21,7 @@ import type { Book } from '@/types/book'
 import ChipLink from './ChipLink'
 import BookExternalLinks from './BookExternalLinks'
 import BookDetailModal from './BookDetailModal'
+import BookCover from './BookCover'
 import { getCountryFlagUrl } from '@/utils/countryFlags'
 import useBookStore from '@/store/useBookStore'
 
@@ -136,79 +137,82 @@ export default function BookTable({ books }: BookTableProps) {
         >
           <CardActionArea onClick={() => setSelectedBook(book)}>
             <CardContent>
-              <Stack spacing={1.5}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 600, color: 'text.primary' }}>
-                    {book.name}
-                  </Typography>
-                  <Chip
-                    label={book.year}
-                    size="small"
-                    sx={{ backgroundColor: 'rgba(29, 78, 216, 0.14)', color: 'primary.light' }}
-                  />
-                </Box>
-
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }} onClick={(e) => e.stopPropagation()}>
-                  {book.authors.map((authorId) => (
-                    <ChipLink
-                      key={authorId}
-                      label={authorById[authorId] || String(authorId)}
-                      to={`/books/author/${authorId}`}
-                      color="secondary"
+              <Stack direction="row" spacing={2} alignItems="flex-start">
+                <BookCover isbn={book.isbn} title={book.name} year={book.year} size="M" />
+                <Stack spacing={1.25} sx={{ flex: 1, minWidth: 0 }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1 }}>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 600, color: 'text.primary' }}>
+                      {book.name}
+                    </Typography>
+                    <Chip
+                      label={book.year}
+                      size="small"
+                      sx={{ backgroundColor: 'rgba(29, 78, 216, 0.14)', color: 'primary.light' }}
                     />
-                  ))}
-                </Box>
-
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                    {book.pages} págs
-                  </Typography>
-                  <Box sx={{ display: 'flex', gap: 0.5 }}>
-                    {[
-                      ...(book.displayCountryId ? [book.displayCountryId] : []),
-                      ...book.countries.filter((c) => c !== book.displayCountryId),
-                    ].map((cId) => {
-                      const iso = countryISOById[cId] || ''
-                      return (
-                        <Tooltip key={cId} title={countryById[cId] || String(cId)} arrow>
-                          <Box
-                            component="span"
-                            sx={{
-                              width: 24,
-                              height: 16,
-                              backgroundImage: `url(${getCountryFlagUrl(iso)})`,
-                              backgroundSize: 'cover',
-                              backgroundPosition: 'center',
-                              borderRadius: '3px',
-                              boxShadow: '0 1px 3px rgba(0,0,0,0.15)',
-                            }}
-                          />
-                        </Tooltip>
-                      )
-                    })}
                   </Box>
-                </Box>
 
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }} onClick={(e) => e.stopPropagation()}>
-                  {book.genres.map((gId) => (
-                    <ChipLink
-                      key={gId}
-                      label={genreById[gId] || String(gId)}
-                      to={`/books/genre/${gId}`}
-                      color="default"
-                      variant="outlined"
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }} onClick={(e) => e.stopPropagation()}>
+                    {book.authors.map((authorId) => (
+                      <ChipLink
+                        key={authorId}
+                        label={authorById[authorId] || String(authorId)}
+                        to={`/books/author/${authorId}`}
+                        color="secondary"
+                      />
+                    ))}
+                  </Box>
+
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                      {book.pages} págs
+                    </Typography>
+                    <Box sx={{ display: 'flex', gap: 0.5 }}>
+                      {[
+                        ...(book.displayCountryId ? [book.displayCountryId] : []),
+                        ...book.countries.filter((c) => c !== book.displayCountryId),
+                      ].map((cId) => {
+                        const iso = countryISOById[cId] || ''
+                        return (
+                          <Tooltip key={cId} title={countryById[cId] || String(cId)} arrow>
+                            <Box
+                              component="span"
+                              sx={{
+                                width: 24,
+                                height: 16,
+                                backgroundImage: `url(${getCountryFlagUrl(iso)})`,
+                                backgroundSize: 'cover',
+                                backgroundPosition: 'center',
+                                borderRadius: '3px',
+                                boxShadow: '0 1px 3px rgba(0,0,0,0.15)',
+                              }}
+                            />
+                          </Tooltip>
+                        )
+                      })}
+                    </Box>
+                  </Box>
+
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }} onClick={(e) => e.stopPropagation()}>
+                    {book.genres.map((gId) => (
+                      <ChipLink
+                        key={gId}
+                        label={genreById[gId] || String(gId)}
+                        to={`/books/genre/${gId}`}
+                        color="default"
+                        variant="outlined"
+                      />
+                    ))}
+                  </Box>
+
+                  <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                    <BookExternalLinks
+                      bookName={book.name}
+                      isbn={book.isbn}
+                      goodreadsUrl={book.goodreadsUrl}
+                      openLibraryUrl={book.openLibraryUrl}
                     />
-                  ))}
-                </Box>
-
-                <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                  <BookExternalLinks
-                    bookName={book.name}
-                    isbn={book.isbn}
-                    goodreadsUrl={book.goodreadsUrl}
-                    openLibraryUrl={book.openLibraryUrl}
-                  />
-                </Box>
+                  </Box>
+                </Stack>
               </Stack>
             </CardContent>
           </CardActionArea>
@@ -230,6 +234,9 @@ export default function BookTable({ books }: BookTableProps) {
           <Table sx={{ minWidth: 900 }} aria-label="tabla de libros">
             <TableHead>
               <TableRow>
+                <TableCell align="center" sx={{ width: 70, fontWeight: 700 }}>
+                  Portada
+                </TableCell>
                 <TableCell align="center" sx={{ width: 60, fontWeight: 700 }}>
                   ID
                 </TableCell>
@@ -295,6 +302,19 @@ export default function BookTable({ books }: BookTableProps) {
             <TableBody>
               {(sortedBooks as (Book & { displayCountryId?: number })[]).map((book) => (
                 <TableRow key={`${book.id}-${book.displayCountryId ?? 'all'}`}>
+                  <TableCell align="center" sx={{ width: 70, py: 1 }}>
+                    <Box
+                      onClick={() => setSelectedBook(book)}
+                      sx={{
+                        display: 'inline-flex',
+                        cursor: 'pointer',
+                        transition: 'transform 0.2s',
+                        '&:hover': { transform: 'scale(1.06)' },
+                      }}
+                    >
+                      <BookCover isbn={book.isbn} title={book.name} year={book.year} size="S" />
+                    </Box>
+                  </TableCell>
                   <TableCell align="center">
                     <Typography variant="body2" sx={{ color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>
                       {book.id}

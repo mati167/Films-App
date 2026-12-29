@@ -6,6 +6,7 @@ import NavigateNextIcon from '@mui/icons-material/NavigateNext'
 import HomeIcon from '@mui/icons-material/Home'
 import { useNavigate, useLocation } from 'react-router-dom'
 import useMovieStore from '@/store/useMovieStore'
+import useBookStore from '@/store/useBookStore'
 
 interface BreadcrumbItem {
   label: string
@@ -20,11 +21,35 @@ export default function Navigation() {
   const genreById = useMovieStore((s) => s.genreById)
   const directorById = useMovieStore((s) => s.directorById)
 
+  const bookCountryById = useBookStore((s) => s.countryById)
+  const bookGenreById = useBookStore((s) => s.genreById)
+  const bookAuthorById = useBookStore((s) => s.authorById)
+
   const segments = location.pathname.split('/').filter(Boolean)
+  const isBooks = segments[0] === 'books'
 
-  const breadcrumbs: BreadcrumbItem[] = [{ label: 'Inicio', path: '/films' }]
+  const breadcrumbs: BreadcrumbItem[] = isBooks
+    ? [{ label: 'Inicio', path: '/books' }]
+    : [{ label: 'Inicio', path: '/films' }]
 
-  if (segments[0] === 'country' && segments[1]) {
+  if (isBooks) {
+    if (segments[1] === 'country' && segments[2]) {
+      const numId = Number(segments[2])
+      const name = bookCountryById[numId] || decodeURIComponent(segments[2])
+      breadcrumbs.push({ label: 'Países', path: '/books/countries' })
+      breadcrumbs.push({ label: name })
+    } else if (segments[1] === 'author' && segments[2]) {
+      const numId = Number(segments[2])
+      const name = bookAuthorById[numId] || decodeURIComponent(segments[2])
+      breadcrumbs.push({ label: 'Autores', path: '/books/authors' })
+      breadcrumbs.push({ label: name })
+    } else if (segments[1] === 'genre' && segments[2]) {
+      const numId = Number(segments[2])
+      const name = bookGenreById[numId] || decodeURIComponent(segments[2])
+      breadcrumbs.push({ label: 'Géneros', path: '/books/genres' })
+      breadcrumbs.push({ label: name })
+    }
+  } else if (segments[0] === 'country' && segments[1]) {
     const numId = Number(segments[1])
     const name = countryById[numId] || decodeURIComponent(segments[1])
     breadcrumbs.push({ label: 'Países', path: '/countries' })

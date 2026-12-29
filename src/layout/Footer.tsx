@@ -1,8 +1,12 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Divider from '@mui/material/Divider'
+import { useLocation } from 'react-router-dom'
 
 export default function Footer() {
+  const location = useLocation()
+  const isBooks = location.pathname.startsWith('/books')
+
   return (
     <Box component="footer" sx={{ mt: 'auto' }}>
       <Divider />
@@ -17,7 +21,7 @@ export default function Footer() {
         }}
       >
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-          CineVault - Inventario de Peliculas
+          {isBooks ? 'BookVault - Inventario de Libros' : 'CineVault - Inventario de Peliculas'}
         </Typography>
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           {new Date().getFullYear()}

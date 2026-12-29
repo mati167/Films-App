@@ -1,7 +1,7 @@
 import Chip from '@mui/material/Chip'
 import { useNavigate } from 'react-router-dom'
 
-import { SxProps, Theme } from '@mui/material/styles'
+import { alpha, SxProps, Theme } from '@mui/material/styles'
 
 interface ChipLinkProps {
   label: string
@@ -28,16 +28,18 @@ export default function ChipLink({
       variant={variant}
       clickable
       onClick={() => navigate(to)}
-      sx={{
-        mr: 0.5,
-        mb: 0.5,
-        transition: 'all 0.2s',
-        '&:hover': {
-          transform: 'translateY(-1px)',
-          boxShadow: '0 2px 8px rgba(229, 9, 20, 0.2)',
-        },
-        ...sx,
-      }}
+      sx={[
+        (theme) => ({
+          mr: 0.5,
+          mb: 0.5,
+          transition: 'all 0.2s',
+          '&:hover': {
+            transform: 'translateY(-1px)',
+            boxShadow: `0 2px 8px ${alpha(theme.palette.primary.main, 0.25)}`,
+          },
+        }),
+        ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+      ]}
     />
   )
 }

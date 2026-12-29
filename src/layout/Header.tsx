@@ -10,8 +10,9 @@ import ListItemButton from '@mui/material/ListItemButton'
 import ListItemText from '@mui/material/ListItemText'
 import Divider from '@mui/material/Divider'
 import useMediaQuery from '@mui/material/useMediaQuery'
-import { useTheme } from '@mui/material/styles'
+import { alpha, useTheme } from '@mui/material/styles'
 import MovieFilterIcon from '@mui/icons-material/MovieFilter'
+import MenuBookIcon from '@mui/icons-material/MenuBook'
 import LightModeIcon from '@mui/icons-material/LightMode'
 import DarkModeIcon from '@mui/icons-material/DarkMode'
 import IconButton from '@mui/material/IconButton'
@@ -34,12 +35,31 @@ export default function Header() {
   const isMobile = useMediaQuery(theme.breakpoints.down('md'))
   const [drawerOpen, setDrawerOpen] = useState(false)
 
-  const navItems = [
-    { label: 'Peliculas', path: '/films' },
-    { label: 'Generos', path: '/genres' },
-    { label: 'Paises', path: '/countries' },
-    { label: 'Directores', path: '/directors' },
-  ]
+  const isBooks = location.pathname.startsWith('/books')
+
+  const brandName = isBooks ? 'BookVault' : 'CineVault'
+  const brandGradient = isBooks
+    ? 'linear-gradient(135deg, #1D4ED8 0%, #38BDF8 100%)'
+    : 'linear-gradient(135deg, #E50914 0%, #FF3D47 100%)'
+  const homePath = isBooks ? '/books' : '/films'
+
+  const navItems = isBooks
+    ? [
+        { label: 'Libros', path: '/books' },
+        { label: 'Generos', path: '/books/genres' },
+        { label: 'Paises', path: '/books/countries' },
+        { label: 'Autores', path: '/books/authors' },
+      ]
+    : [
+        { label: 'Peliculas', path: '/films' },
+        { label: 'Generos', path: '/genres' },
+        { label: 'Paises', path: '/countries' },
+        { label: 'Directores', path: '/directors' },
+      ]
+
+  const switchTarget = isBooks
+    ? { label: 'Films', path: '/films', color: '#E50914', hoverBg: 'rgba(229, 9, 20, 0.1)', Icon: MovieFilterIcon }
+    : { label: 'Books', path: '/books', color: '#38BDF8', hoverBg: 'rgba(14, 165, 233, 0.12)', Icon: MenuBookIcon }
 
   const handleNavigate = (path: string) => {
     navigate(path)
@@ -51,21 +71,24 @@ export default function Header() {
     setDrawerOpen(false)
   }
 
+  const BrandIcon = isBooks ? MenuBookIcon : MovieFilterIcon
+  const SwitchIcon = switchTarget.Icon
+
   const drawerContent = (
     <Box sx={{ width: 280 }} role="presentation">
       <Box sx={{ p: 2, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-        <MovieFilterIcon sx={{ color: 'primary.main', fontSize: 28 }} />
+        <BrandIcon sx={{ color: 'primary.main', fontSize: 28 }} />
         <Typography
           variant="h6"
           sx={{
             fontWeight: 700,
-            background: 'linear-gradient(135deg, #E50914 0%, #FF3D47 100%)',
+            background: brandGradient,
             backgroundClip: 'text',
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent',
           }}
         >
-          CineVault
+          {brandName}
         </Typography>
       </Box>
       <Divider />
@@ -77,8 +100,8 @@ export default function Header() {
               onClick={() => handleNavigate(item.path)}
               sx={{
                 '&.Mui-selected': {
-                  backgroundColor: 'rgba(229, 9, 20, 0.08)',
-                  '&:hover': { backgroundColor: 'rgba(229, 9, 20, 0.12)' },
+                  backgroundColor: alpha(theme.palette.primary.main, 0.1),
+                  '&:hover': { backgroundColor: alpha(theme.palette.primary.main, 0.16) },
                 },
               }}
             >
@@ -89,6 +112,21 @@ export default function Header() {
             </ListItemButton>
           </ListItem>
         ))}
+      </List>
+      <Divider />
+      <List>
+        <ListItem disablePadding>
+          <ListItemButton
+            onClick={() => handleNavigate(switchTarget.path)}
+            sx={{ '&:hover': { backgroundColor: switchTarget.hoverBg } }}
+          >
+            <SwitchIcon sx={{ mr: 2, color: switchTarget.color }} />
+            <ListItemText
+              primary={`Ir a ${switchTarget.label}`}
+              primaryTypographyProps={{ fontWeight: 600, color: switchTarget.color }}
+            />
+          </ListItemButton>
+        </ListItem>
       </List>
       <Divider />
       {isLoggedIn ? (
@@ -153,24 +191,24 @@ export default function Header() {
               '&:hover': { opacity: 0.85 },
               transition: 'opacity 0.2s',
             }}
-            onClick={() => navigate('/films')}
+            onClick={() => navigate(homePath)}
             role="button"
             tabIndex={0}
             aria-label="Ir al inicio"
           >
-            <MovieFilterIcon sx={{ color: 'primary.main', fontSize: 32 }} />
+            <BrandIcon sx={{ color: 'primary.main', fontSize: 32 }} />
             <Typography
               variant="h5"
               sx={{
                 fontWeight: 700,
-                background: 'linear-gradient(135deg, #E50914 0%, #FF3D47 100%)',
+                background: brandGradient,
                 backgroundClip: 'text',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
                 letterSpacing: '-0.02em',
               }}
             >
-              CineVault
+              {brandName}
             </Typography>
           </Box>
 
@@ -198,14 +236,33 @@ export default function Header() {
                     size="small"
                     sx={{
                       fontWeight: 600,
-                      color: location.pathname === item.path ? 'white' : 'text.secondary'
+                      color: location.pathname === item.path ? 'white' : 'text.secondary',
                     }}
                   >
                     {item.label}
                   </Button>
                 ))}
 
-                <Box sx={{ ml: 2, display: 'flex', gap: 1 }}>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  startIcon={<SwitchIcon />}
+                  onClick={() => navigate(switchTarget.path)}
+                  sx={{
+                    ml: 1,
+                    fontWeight: 600,
+                    color: switchTarget.color,
+                    borderColor: switchTarget.color,
+                    '&:hover': {
+                      borderColor: switchTarget.color,
+                      backgroundColor: switchTarget.hoverBg,
+                    },
+                  }}
+                >
+                  {switchTarget.label}
+                </Button>
+
+                <Box sx={{ ml: 1, display: 'flex', gap: 1 }}>
                   {isLoggedIn ? (
                     <>
                       <Button

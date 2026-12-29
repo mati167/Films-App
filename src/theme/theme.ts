@@ -1,35 +1,52 @@
 import { createTheme, PaletteMode } from '@mui/material/styles'
 
-export const getTheme = (mode: PaletteMode) => {
+export type AppSection = 'films' | 'books'
+
+export const getTheme = (mode: PaletteMode, section: AppSection = 'films') => {
   const isDark = mode === 'dark'
+  const isBooks = section === 'books'
 
   return createTheme({
     palette: {
       mode,
-      primary: {
-        main: '#E50914',
-        light: '#FF3D47',
-        dark: '#B2070F',
-        contrastText: '#FFFFFF',
-      },
-      secondary: {
-        main: '#1DB954',
-        light: '#4ECB71',
-        dark: '#168F40',
-        contrastText: '#FFFFFF',
-      },
+      primary: isBooks
+        ? {
+            main: '#1D4ED8',
+            light: '#3B82F6',
+            dark: '#1E40AF',
+            contrastText: '#FFFFFF',
+          }
+        : {
+            main: '#E50914',
+            light: '#FF3D47',
+            dark: '#B2070F',
+            contrastText: '#FFFFFF',
+          },
+      secondary: isBooks
+        ? {
+            main: '#0EA5E9',
+            light: '#38BDF8',
+            dark: '#0284C7',
+            contrastText: '#FFFFFF',
+          }
+        : {
+            main: '#1DB954',
+            light: '#4ECB71',
+            dark: '#168F40',
+            contrastText: '#FFFFFF',
+          },
       background: {
-        default: isDark ? '#0A0A0F' : '#F9F9FB',
-        paper: isDark ? '#12121A' : '#FFFFFF',
+        default: isDark ? (isBooks ? '#080D16' : '#0A0A0F') : (isBooks ? '#F4F8FC' : '#F9F9FB'),
+        paper: isDark ? (isBooks ? '#0F172A' : '#12121A') : '#FFFFFF',
       },
       text: {
-        primary: isDark ? '#F0F0F5' : '#111827',
-        secondary: isDark ? '#9CA3AF' : '#6B7280',
+        primary: isDark ? '#F0F4FA' : '#111827',
+        secondary: isDark ? '#94A3B8' : '#6B7280',
       },
       divider: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.08)',
       action: {
-        hover: 'rgba(229, 9, 20, 0.08)',
-        selected: 'rgba(229, 9, 20, 0.12)',
+        hover: isBooks ? 'rgba(29, 78, 216, 0.08)' : 'rgba(229, 9, 20, 0.08)',
+        selected: isBooks ? 'rgba(29, 78, 216, 0.14)' : 'rgba(229, 9, 20, 0.12)',
       },
     },
     typography: {
